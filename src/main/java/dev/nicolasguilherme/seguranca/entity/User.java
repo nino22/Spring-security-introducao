@@ -1,4 +1,4 @@
-package dev.nicolasguilherme.seguranca.entidade;
+package dev.nicolasguilherme.seguranca.entity;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,12 +12,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Getter // cria getters
-@Setter // cria setters
 @Table(name = "users")
 public class User implements UserDetails {
 	private static final long serialVersionUID = 1L;
@@ -30,6 +29,23 @@ public class User implements UserDetails {
 	private String email;
 	private String password;
 	
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		return List.of();
@@ -44,5 +60,12 @@ public class User implements UserDetails {
 	public String getUsername() {
 		return "";
 	}
+
+	public void setPassword(@NotEmpty(message = "Senha é obrigatório") String password2) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	
 
 }
