@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import dev.nicolasguilherme.seguranca.config.TokenConfig;
 import dev.nicolasguilherme.seguranca.dto.request.LoginRequest;
 import dev.nicolasguilherme.seguranca.dto.request.RegisterUserRequest;
 import dev.nicolasguilherme.seguranca.dto.response.LoginResponse;
@@ -29,11 +31,13 @@ public class AuthController {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final AuthenticationManager authenticationManager;
+	private final TokenConfig tokenConfig;
 	
-	public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+	public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, TokenConfig tokenConfig) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.authenticationManager = authenticationManager;
+		this.tokenConfig = tokenConfig;
 	}
 	
 	@PostMapping("/login")
@@ -42,8 +46,11 @@ public class AuthController {
 		UsernamePasswordAuthenticationToken userAndPass = new UsernamePasswordAuthenticationToken(request.email(), request.password());
 		org.springframework.security.core.Authentication authentication = authenticationManager.authenticate(userAndPass);
 		
+		User user = (User) authentication.getPrincipal();
+		String token = tokenConfig.generateToken(user);
 		
-		return null;
+		
+		return ResponseEntity.ok(new LoginResponse(token));
 	}
 	
 	public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest request) {
