@@ -1,7 +1,7 @@
 package dev.nicolasguilherme.seguranca.controller;
 
 
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -40,28 +40,32 @@ public class AuthController {
 		this.tokenConfig = tokenConfig;
 	}
 	
-	@PostMapping("/login")
+    @PostMapping("/login")
 	public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-		
-		UsernamePasswordAuthenticationToken userAndPass = new UsernamePasswordAuthenticationToken(request.email(), request.password());
-		org.springframework.security.core.Authentication authentication = authenticationManager.authenticate(userAndPass);
-		
-		User user = (User) authentication.getPrincipal();
+		User user = userRepository.findByEmail(request.email());
 		String token = tokenConfig.generateToken(user);
-		
-		
 		return ResponseEntity.ok(new LoginResponse(token));
+		
+		
 	}
 	
+	@PostMapping("/register")
 	public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest request) {
-		User newUser = new User();
-		newUser.setPassword(passwordEncoder.encode(request.password()));
-		newUser.setEmail(request.email());
-		newUser.setName(request.name());
+		String email = request.email().trim().toLowerCase();
+
+		if (userRepository.existsByEmail(email)) {
+		    throw new RuntimeException("Email já cadastrado");
+		}
+
+		User user = new User();
+			
+		user.setName(request.name());
+		user.setEmail(email);
+		user.setPassword(passwordEncoder.encode(request.password()));
+		System.out.println(passwordEncoder.encode(request.password()));
+		userRepository.save(user);
 		
-		userRepository.save(newUser);
-		
-		return ResponseEntity.status(HttpStatus.CREATED).body(new RegisterUserResponse(newUser.getName(), newUser.getEmail()));
+		return ResponseEntity.status(HttpStatus.CREATED).body(new RegisterUserResponse(user.getName(), user.getEmail()));
 	}
 	
 }

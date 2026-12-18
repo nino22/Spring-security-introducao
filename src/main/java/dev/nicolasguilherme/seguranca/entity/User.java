@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -26,6 +27,7 @@ public class User implements UserDetails {
 	private Long id;
 	
 	private String name;
+	@Column(nullable = false, unique = true)
 	private String email;
 	private String password;
 	
@@ -51,19 +53,17 @@ public class User implements UserDetails {
 		return List.of();
 	}
 	
-	@Override
-	public @Nullable String getPassword() { 
-		return "";
+	public String getPassword() {
+		return password;
 	}
-	
+
 	@Override
 	public String getUsername() {
 		return "";
 	}
 
-	public void setPassword(@NotEmpty(message = "Senha é obrigatório") String password2) {
-		// TODO Auto-generated method stub
-		
+	public void setPassword(String password) {
+		this.password = password;
 	}
 
 	public Long getId() {

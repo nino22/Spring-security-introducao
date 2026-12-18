@@ -21,26 +21,36 @@ public class SecurityConfig { // Configura o spring security
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-		return http
-				.csrf(csrf -> csrf.disable())
-				.cors(cors -> cors.configure(http))
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(authorize -> authorize
-						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-						.requestMatchers(HttpMethod.POST, "/auth/login").permitAll() // Ativa aquela rota para ativapara requisições POST
-						.requestMatchers(HttpMethod.POST, "/auth/register").permitAll() // Ativa aquela rota para ativa para requisições POST
-						.anyRequest().authenticated())
-				.build();
+		http
+        .csrf(csrf -> csrf.disable())
+        .cors(cors -> cors.configure(http))
+        .sessionManagement(session ->
+            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        )
+        .authorizeHttpRequests(authorize -> authorize
+            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+            .requestMatchers(HttpMethod.POST,
+                "/auth/login", "/auth/register").permitAll()
+            .anyRequest().authenticated()
+        );
+
+		return http.build();
 						
 	}
 	
+	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) {
 		return authenticationConfiguration.getAuthenticationManager();
 	}
 	
 	@Bean
+	public TokenConfig tokenConfig() {
+	    return new TokenConfig();
+	}
+	
+	@Bean
 	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
+	    return new BCryptPasswordEncoder();
 	}
 	
 }

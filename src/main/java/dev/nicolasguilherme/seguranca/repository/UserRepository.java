@@ -11,4 +11,6 @@ import dev.nicolasguilherme.seguranca.entity.User;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long>{
 	Optional<UserDetails> findUserByEmail(String username);
+	User findByEmail(String email);
+    boolean existsByEmail(String email);
 }
