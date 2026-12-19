@@ -25,12 +25,12 @@ public class User implements UserDetails {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	
+
 	private String name;
 	@Column(nullable = false, unique = true)
 	private String email;
 	private String password;
-	
+
 	public String getEmail() {
 		return email;
 	}
@@ -38,7 +38,7 @@ public class User implements UserDetails {
 	public void setEmail(String email) {
 		this.email = email;
 	}
-	
+
 	public String getName() {
 		return name;
 	}
@@ -47,12 +47,11 @@ public class User implements UserDetails {
 		this.name = name;
 	}
 
-
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		return List.of();
 	}
-	
+
 	public String getPassword() {
 		return password;
 	}
@@ -73,9 +72,5 @@ public class User implements UserDetails {
 	public void setId(Long id) {
 		this.id = id;
 	}
-	
-	
-
-	
 
 }

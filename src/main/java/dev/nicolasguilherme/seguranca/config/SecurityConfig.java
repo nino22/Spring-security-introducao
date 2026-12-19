@@ -21,36 +21,29 @@ public class SecurityConfig { // Configura o spring security
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-		http
-        .csrf(csrf -> csrf.disable())
-        .cors(cors -> cors.configure(http))
-        .sessionManagement(session ->
-            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-        )
-        .authorizeHttpRequests(authorize -> authorize
-            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-            .requestMatchers(HttpMethod.POST,
-                "/auth/login", "/auth/register").permitAll()
-            .anyRequest().authenticated()
-        );
+		http.csrf(csrf -> csrf.disable()).cors(cors -> cors.configure(http))
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.authorizeHttpRequests(authorize -> authorize.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+						.requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll().anyRequest()
+						.authenticated());
 
 		return http.build();
-						
+
 	}
-	
+
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) {
 		return authenticationConfiguration.getAuthenticationManager();
 	}
-	
+
 	@Bean
 	public TokenConfig tokenConfig() {
-	    return new TokenConfig();
+		return new TokenConfig();
 	}
-	
+
 	@Bean
 	public PasswordEncoder passwordEncoder() {
-	    return new BCryptPasswordEncoder();
+		return new BCryptPasswordEncoder();
 	}
-	
+
 }
